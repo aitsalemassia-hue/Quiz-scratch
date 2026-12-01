@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz Scratch</title>
+<style>
+:root{--bg:#F3F6FF;--card:#fff;--ink:#1d2540;--muted:#5b6482;--line:#d6ddf2;--blue:#4C97FF;--purple:#9966FF;--ok:#1f9d55;--ko:#d93a3a;--okbg:#e3f6ea;--kobg:#fde8e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12162b;--card:#1c2240;--ink:#eef1ff;--muted:#a3acd0;--line:#333b66;--okbg:#14382a;--kobg:#42191c;--ok:#4cd08a;--ko:#ff7a7a}}
+:root[data-theme="dark"]{--bg:#12162b;--card:#1c2240;--ink:#eef1ff;--muted:#a3acd0;--line:#333b66;--okbg:#14382a;--kobg:#42191c;--ok:#4cd08a;--ko:#ff7a7a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+h1{font-size:1.5rem;margin:0;font-weight:800}
+.timer{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px;font-weight:800;font-variant-numeric:tabular-nums}
+.timer.low{border-color:var(--ko);color:var(--ko)}
+.bar{height:12px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .35s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-weight:700;font-size:.9rem;margin-bottom:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px}
+.card.shake{animation:shake .45s}
+.tag{display:inline-block;color:#fff;font-weight:800;font-size:.85rem;padding:3px 12px;border-radius:8px 8px 8px 0;margin-bottom:12px}
+.q{font-size:1.2rem;font-weight:800;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:8px solid var(--blue);border-radius:12px;padding:12px 14px;cursor:pointer;transition:transform .1s}
+.opt:hover:not(:disabled){transform:translateX(3px)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.opt.good{background:var(--okbg);border-color:var(--ok);border-left-color:var(--ok)}
+.opt.bad{background:var(--kobg);border-color:var(--ko);border-left-color:var(--ko)}
+.opt:disabled{cursor:default;opacity:.85}
+@keyframes shake{15%,55%{transform:translateX(-10px)}35%,75%{transform:translateX(10px)}}
+.tries{color:var(--muted);font-weight:700;font-size:.9rem;margin:0 0 12px}
+.fb{min-height:1.6em;margin:14px 0 0;font-weight:800}
+.fb.ok{color:var(--ok)}
+.fb.ko{color:var(--ko)}
+.btn{font:inherit;font-weight:800;color:#fff;background:var(--purple);border:0;border-radius:12px;padding:11px 22px;cursor:pointer;margin-top:12px}
+.btn[hidden]{display:none}
+.modal{position:fixed;inset:0;background:rgba(10,14,35,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}
+.alert{background:var(--card);border:3px solid var(--ko);border-radius:18px;max-width:420px;width:100%;padding:22px;text-align:center;animation:shake .45s}
+.alert h2{margin:0 0 8px;color:var(--ko);font-size:1.4rem}
+.alert p{margin:0 0 6px}
+.end{text-align:center}
+.end .score{font-size:3rem;font-weight:800;color:var(--purple);margin:4px 0}
+:root{--g1:#dfe9ff;--g2:#efe3ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#1f2a5c;--g2:#2d2060}}
+:root[data-theme="dark"]{--g1:#1f2a5c;--g2:#2d2060}
+body{background:radial-gradient(circle at 15% 0,var(--g1) 0,transparent 45%),radial-gradient(circle at 95% 8%,var(--g2) 0,transparent 40%),var(--bg);min-height:100vh}
+h1{font-size:1.8rem;background:linear-gradient(90deg,#4C97FF,#9966FF,#FF8C1A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-block;-webkit-text-fill-color:initial;animation:bob 2s ease-in-out infinite}
+.timer{font-size:1.05rem;border-bottom-width:4px}
+.timer.low{animation:pulse .8s infinite}
+.bar{height:16px;border:2px solid var(--line)}
+.bar i{background:repeating-linear-gradient(45deg,#4C97FF 0 14px,#9966FF 14px 28px)}
+.card{border-radius:24px;border-bottom:7px solid var(--purple);box-shadow:0 10px 30px rgba(76,60,160,.15);padding:22px}
+.tag{font-size:.95rem;padding:4px 14px}
+.q{font-size:1.35rem}
+.tries:not(:empty){display:inline-block;background:var(--bg);border-radius:999px;padding:2px 14px}
+.opts{counter-reset:o}
+.opt{display:flex;align-items:center;gap:12px;font-size:1.05rem;padding:14px;border-radius:16px;border-bottom-width:5px}
+.opt::before{counter-increment:o;content:counter(o,upper-alpha);flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:800}
+.opt:active:not(:disabled){transform:translateY(2px)}
+.opt.good{animation:pop .5s}
+.opt.good::before{content:"✓";background:var(--ok)}
+.opt.bad::before{content:"✕";background:var(--ko)}
+.fb:not(:empty)::before{content:"🐱 "}
+.btn{font-size:1.05rem;border-radius:14px;padding:12px 26px;box-shadow:0 5px 0 #6f45d1}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #6f45d1}
+.end .score{font-size:3.4rem}
+.end .stars{font-size:3rem;color:#FFBF00;letter-spacing:6px;animation:pop .6s}
+.cf{position:fixed;width:10px;height:10px;border-radius:2px;pointer-events:none;z-index:30;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@keyframes pop{0%{transform:scale(.92)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-8deg)}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.cf,.logo,.timer.low{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span class="logo">🐱</span> Quiz Scratch</h1><div class="timer" id="timer">Temps : 1:30</div></header>
+<div class="bar"><i id="prog"></i></div>
+<div class="meta"><span id="count"></span><span id="score"></span></div>
+<section class="card" id="card"></section>
+</main>
+<div class="modal" id="modal" role="alertdialog" aria-modal="true" aria-labelledby="mt">
+<div class="alert"><h2 id="mt"></h2><p id="mh"></p><button class="btn" id="mok"></button></div>
+</div>
+<script>
+var TOTAL=90;
+var Q=[
+{t:"Définition",col:"#9966FF",q:"Qu’est-ce que Scratch ?",o:["Un langage de programmation visuel créé par le MIT","Un jeu vidéo en ligne","Un logiciel pour dessiner uniquement"],a:0,h:"Avec Scratch, on assemble des blocs colorés comme des pièces de puzzle."},
+{t:"Interface",col:"#4C97FF",q:"Où se trouve la scène, la zone qui montre le résultat du programme ?",o:["À gauche","Au centre","En haut à droite"],a:2,h:"La palette est à gauche, la zone de scripts au centre."},
+{t:"Événements",col:"#FFBF00",q:"Quel bloc de départ lance le programme au clic sur le drapeau vert ?",o:["dire … pendant 2 secondes","quand le drapeau vert est cliqué","mettre … à …"],a:1,h:"Un programme commence presque toujours par un bloc jaune Événement."},
+{t:"Entrée / sortie",col:"#5CB1D6",q:"« demander … et attendre » est…",o:["une sortie","un événement","une entrée"],a:2,h:"Une entrée est une information que l’utilisateur donne au programme (catégorie Capteurs)."},
+{t:"Capteurs",col:"#5CB1D6",q:"Que contient « réponse » après deux questions posées ?",o:["Les deux réponses","Seulement la dernière réponse","Seulement la première réponse"],a:1,h:"« réponse » est écrasé à chaque nouvelle question."},
+{t:"Variables",col:"#FF8C1A",q:"Une variable, c’est…",o:["Un personnage","Un son","Une mémoire nommée"],a:2,h:"C’est une boîte avec une étiquette qui contient une valeur."},
+{t:"Opérateurs",col:"#59C059",q:"Quel bloc permet d’assembler des textes ?",o:["demander … et attendre","regrouper … et …","dire … pendant …"],a:1,h:"Il se trouve dans la catégorie verte Opérateurs."},
+{t:"Programme du chat",col:"#FF8C1A",q:"Pour retenir le prénom, que faut-il faire ?",o:["dire prenom avant de demander","regrouper puis demander","demander, puis mettre prenom à réponse"],a:2,h:"La variable garde la réponse avant la question suivante."}
+];
+var i=0,pts=0,tries=0,left=TOTAL,iv=null,started=false,over=false;
+var card=document.getElementById("card"),modal=document.getElementById("modal"),mok=document.getElementById("mok");
+function vib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function shake(){card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake")}
+function fmt(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function draw(){var t=document.getElementById("timer");t.textContent="Temps : "+fmt(left);t.classList.toggle("low",left<=20)}
+function start(){started=true;iv=setInterval(function(){left--;draw();if(left<=0)end(true)},1000)}
+function show(){
+var x=Q[i];tries=0;
+if(!started)start();
+document.getElementById("count").textContent="Question "+(i+1)+" sur "+Q.length;
+document.getElementById("score").textContent="Score : "+pts;
+document.getElementById("prog").style.width=(i/Q.length*100)+"%";
+card.innerHTML='<span class="tag" style="background:'+x.col+'">'+x.t+'</span><p class="q">'+x.q+'</p><p class="tries" id="tr">100 points, 2 tentatives</p><div class="opts"></div><p class="fb" id="fb" aria-live="polite"></p><button class="btn" id="next" hidden>'+(i==Q.length-1?"Voir mon score":"Question suivante")+'</button>';
+var box=card.querySelector(".opts");
+x.o.forEach(function(t,k){var b=document.createElement("button");b.className="opt";b.textContent=t;b.style.borderLeftColor=x.col;b.onclick=function(){pick(b,k)};box.appendChild(b)});
+document.getElementById("next").onclick=function(){i++;i<Q.length?show():end(false)};
+}
+var COL=["#4C97FF","#9966FF","#FFBF00","#FF8C1A","#59C059","#FF6680"];
+function burst(el,n){if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;n=n||18;var r=el.getBoundingClientRect();for(var k=0;k<n;k++){var s=document.createElement("span"),a=Math.random()*6.28,d=60+Math.random()*120;s.className="cf";s.style.left=(r.left+r.width/2)+"px";s.style.top=(r.top+r.height/2)+"px";s.style.background=COL[k%COL.length];s.style.setProperty("--dx",Math.cos(a)*d+"px");s.style.setProperty("--dy",Math.sin(a)*d+"px");document.body.appendChild(s);setTimeout(function(x){x.remove()}.bind(null,s),950)}}
+function stars(){var r=pts/(Q.length*100),n=r>=.9?3:r>=.6?2:r>=.3?1:0;return "★".repeat(n)+"☆".repeat(3-n)}
+function lock(){card.querySelectorAll(".opt").forEach(function(o){o.disabled=true})}
+function ask(title,text,btn){document.getElementById("mt").textContent=title;document.getElementById("mh").textContent=text;mok.textContent=btn;modal.classList.add("on");mok.focus()}
+function pick(b,k){
+if(over)return;
+var x=Q[i],fb=document.getElementById("fb"),nx=document.getElementById("next");
+if(k===x.a){
+b.classList.add("good");lock();burst(b);
+pts+=tries===0?100:80;
+document.getElementById("score").textContent="Score : "+pts;
+document.getElementById("tr").textContent="";
+fb.className="fb ok";fb.textContent=tries===0?"Bravo, du premier coup ! +100 points":"Bien joué, 2e tentative : +80 points";
+nx.hidden=false;nx.focus();
+}else{
+tries++;vib([200,80,200]);shake();
+b.classList.add("bad");b.disabled=true;
+if(tries>=2){
+lock();card.querySelectorAll(".opt")[x.a].classList.add("good");
+document.getElementById("tr").textContent="";
+fb.className="fb ko";fb.textContent="Les 2 tentatives sont utilisées : 0 point. La bonne réponse est en vert.";
+nx.hidden=false;
+ask("Oups ! Plus de tentative",x.h,"Continuer");
+}else{
+document.getElementById("tr").textContent="Il te reste 1 tentative (80 points maximum)";
+ask("Oups ! Mauvaise réponse","Tu perds 20 points. Il te reste 1 tentative. Indice : "+x.h,"Réessayer");
+}}}
+mok.onclick=function(){modal.classList.remove("on");var n=document.getElementById("next");if(n&&!n.hidden)n.focus()};
+function end(timeout){
+over=true;clearInterval(iv);modal.classList.remove("on");
+if(timeout)vib([400,100,400,100,400]);else if(pts>=Q.length*50)setTimeout(function(){burst(card,45)},150);
+document.getElementById("prog").style.width=(timeout?i/Q.length*100:100)+"%";
+var m=timeout?"Temps écoulé !":pts==Q.length*100?"Parfait, tu maîtrises le cours !":pts>=Q.length*50?"Bien joué, encore un petit effort !":"Relis le cours et réessaie.";
+card.innerHTML='<div class="end"><div class="stars">'+stars()+'</div><h2>Quiz terminé</h2><div class="score">'+pts+' / '+Q.length*100+'</div><p>'+m+'</p><button class="btn" id="again">Recommencer</button></div>';
+document.getElementById("again").onclick=function(){i=0;pts=0;left=TOTAL;started=false;over=false;draw();show()};
+}
+draw();show();
+</script>
+</body>
+</html>
